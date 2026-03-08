@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для моей любимой ❤️</title>
+    <style>
+        /* CSS Variables */
+        :root {
+            --color-primary: #e91e63;
+            --color-secondary: #f8bbd0;
+            --color-accent: #ff4081;
+            --transition-normal: 300ms;
+            --border-radius: 16px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffc0e0, #ffffff, #ffb3d9, #ffffff, #ffd0eb);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        #app {
+            width: 100%;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .page {
+            width: 100%;
+            min-height: 100vh;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            opacity: 0;
+            transition: opacity var(--transition-normal) ease;
+        }
+
+        .page.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: var(--color-primary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #666;
+            text-align: center;
+            max-width: 600px;
+        }
+
+        .nav-button {
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-normal) ease;
+            box-shadow: var(--shadow);
+            margin-top: 2rem;
+        }
+
+        .nav-button:hover {
+            background: var(--color-accent);
+            transform: scale(1.05);
+        }
+
+        .nav-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 400ms ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-content {
+            font-size: 1rem;
+            color: #666;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: all 400ms ease;
+        }
+
+        .card.expanded .card-content {
+            max-height: 200px;
+            opacity: 1;
+            margin-top: 0.5rem;
+        }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .memory-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            aspect-ratio: 1;
+            transition: all 300ms ease;
+        }
+
+        .memory-card.flipped {
+            background: var(--color-secondary);
+        }
+
+        .memory-card.matched {
+            background: #c8e6c9;
+            cursor: default;
+        }
+
+        .game-info {
+            text-align: center;
+            margin: 1rem 0;
+            font-size: 1.2rem;
+            color: var(--color-primary);
+        }
+
+        .win-message {
+            text-align: center;
+            font-size: 1.5rem;
+            color: var(--color-primary);
+            margin: 1rem 0;
+            font-weight: 600;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin: 2rem 0;
+            width: 100%;
+            max-width: 900px;
+            padding: 1rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            transition: transform 300ms ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-8px) rotate(2deg);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .gallery-item:nth-child(odd) {
+            transform: rotate(-2deg);
+        }
+
+        .gallery-item:nth-child(even) {
+            transform: rotate(2deg);
+        }
+
+        .gallery-item:hover:nth-child(odd) {
+            transform: translateY(-8px) rotate(-4deg);
+        }
+
+        .gallery-item:hover:nth-child(even) {
+            transform: translateY(-8px) rotate(4deg);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .gallery-caption {
+            text-align: center;
+            margin-top: 0.8rem;
+            font-size: 0.95rem;
+            color: #666;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        @media (max-width: 768px) {
+            .gallery-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: var(--border-radius);
+        }
+
+        .final-message {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            margin: 2rem 0;
+        }
+
+        .floating-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            animation: float-up linear forwards;
+            filter: drop-shadow(0 0 8px rgba(255, 105, 180, 0.6));
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.9;
+                transform: translateY(-50vh) rotate(180deg) scale(1.1);
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg) scale(0.8);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            h2 { font-size: 1.3rem; }
+            .memory-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .gallery-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Welcome Page -->
+        <div id="welcome" class="page active">
+            <h1>Привет, любимая</h1>
+            <p style="margin-bottom: 1rem;">Я сделал это специально для тебя!</p>
+            <p>Пройди мини-игру, чтобы открыть свои сюрпризы</p>
+            <button class="nav-button" onclick="navigateTo('loveReasons')">Начать игру →</button>
+        </div>
+
+        <!-- Love Reasons Page -->
+        <div id="loveReasons" class="page">
+            <h2>Почему я тебя люблю</h2>
+            <p style="margin-bottom: 2rem;">Нажми на каждое сердечко, чтобы раскрыть причину</p>
+            <div class="cards-grid">
+                <div class="card" onclick="toggleCard(this)">
+                    <div class="card-title">💖 Твоя преданность</div>
+                    <div class="card-content">Ты никогда не сдаешься, даже когда трудно</div>
+                </div>
+                <div class="card" onclick="toggleCard(this)">
+                    <div class="card-title">💕 Твоя нежность</div>
+                    <div class="card-content">Ты даришь мне любовь каждый день</div>
+                </div>
+                <div class="card" onclick="toggleCard(this)">
+                    <div class="card-title">😄 Твой юмор</div>
+                    <div class="card-content">Ты всегда можешь рассмешить меня</div>
+                </div>
+                <div class="card" onclick="toggleCard(this)">
+                    <div class="card-title">✨ Твоя красота</div>
+                    <div class="card-content">Ты прекрасна во всем</div>
+                </div>
+                <div class="card" onclick="toggleCard(this)">
+                    <div class="card-title">❤️ Твоё сердце</div>
+                    <div class="card-content">У тебя самое доброе сердце</div>
+                </div>
+                <div class="card" onclick="toggleCard(this)">
+                    <div class="card-title">🌟 Наше будущее</div>
+                    <div class="card-content">Я хочу провести его с тобой</div>
+                </div>
+            </div>
+            <button class="nav-button" onclick="navigateTo('memoryGame')">Далее →</button>
+        </div>
+
+        <!-- Memory Game Page -->
+        <div id="memoryGame" class="page">
+            <h2>Давай сыграем перед сюрпризом</h2>
+            <p>Найди все пары!</p>
+            <div class="game-info">Ходы: <span id="moves">0</span></div>
+            <div class="memory-grid" id="gameGrid"></div>
+            <div id="winSection"></div>
+        </div>
+
+        <!-- Gallery Page -->
+        <div id="gallery" class="page">
+            <h2>Наши воспоминания</h2>
+            <p style="margin-bottom: 2rem;">Моменты, которые я храню в сердце 💕</p>
+            <div class="gallery-grid">
+                <div class="gallery-item" onclick="openLightbox('photos/photo1.jpg')">
+                    <img src="photos/photo1.jpg" alt="Фото 1" onerror="this.src='https://via.placeholder.com/500x400/ff69b4/ffffff?text=Воспоминание+1'">
+                    <div class="gallery-caption">Воспоминание 1</div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox('photos/photo2.jpg')">
+                    <img src="photos/photo2.jpg" alt="Фото 2" onerror="this.src='https://via.placeholder.com/500x400/ff1493/ffffff?text=Воспоминание+2'">
+                    <div class="gallery-caption">Воспоминание 2</div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox('photos/photo3.jpg')">
+                    <img src="photos/photo3.jpg" alt="Фото 3" onerror="this.src='https://via.placeholder.com/500x400/ff69b4/ffffff?text=Воспоминание+3'">
+                    <div class="gallery-caption">Воспоминание 3</div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox('photos/photo4.jpg')">
+                    <img src="photos/photo4.jpg" alt="Фото 4" onerror="this.src='https://via.placeholder.com/500x400/ff1493/ffffff?text=Воспоминание+4'">
+                    <div class="gallery-caption">Воспоминание 4</div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox('photos/photo5.jpg')">
+                    <img src="photos/photo5.jpg" alt="Фото 5" onerror="this.src='https://via.placeholder.com/500x400/ff69b4/ffffff?text=Воспоминание+5'">
+                    <div class="gallery-caption">Воспоминание 5</div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox('photos/photo6.jpg')">
+                    <img src="photos/photo6.jpg" alt="Фото 6" onerror="this.src='https://via.placeholder.com/500x400/ff1493/ffffff?text=Воспоминание+6'">
+                    <div class="gallery-caption">Воспоминание 6</div>
+                </div>
+            </div>
+            <button class="nav-button" onclick="navigateTo('final')">Далее →</button>
+        </div>
+
+        <!-- Final Page -->
+        <div id="final" class="page">
+            <h1>С Праздником , С 8 Марта!</h1>
+            <div class="final-message">
+                <p>Ты — самое лучшее, что случилось в моей жизни. Каждый день рядом с тобой — это настоящее счастье. Спасибо за каждое мгновение, за каждую улыбку и за то, что ты просто есть рядом.</p>
+                <p style="margin-top: 1.5rem; font-size: 1.5rem;">Я тебя очень люблю! 💕</p>
+                <p style="margin-top: 1rem; font-style: italic;">(От твоего Димки) ♥</p>
+            </div>
+            <button class="nav-button" onclick="navigateTo('welcome')">Начать сначала</button>
+        </div>
+
+        <!-- Lightbox -->
+        <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+            <img id="lightboxImg" src="" alt="">
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        function navigateTo(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                
+                // Start hearts on ALL pages now!
+                startHearts();
+                
+                // Initialize game
+                if (pageId === 'memoryGame') {
+                    initGame();
+                }
+            }
+        }
+
+        // Card toggle
+        function toggleCard(card) {
+            card.classList.toggle('expanded');
+        }
+
+        // Memory Game
+        let gameCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let isProcessing = false;
+        const emojis = ['❤️', '🎀', '🧸', '🌹', '💐', '💝'];
+
+        function initGame() {
+            gameCards = [];
+            flippedCards = [];
+            matchedPairs = 0;
+            moves = 0;
+            isProcessing = false;
+            
+            // Create pairs
+            const pairs = [...emojis, ...emojis];
+            const shuffled = pairs.sort(() => Math.random() - 0.5);
+            
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = '';
+            
+            shuffled.forEach((emoji, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.textContent = '?';
+                card.dataset.emoji = emoji;
+                card.dataset.index = index;
+                card.onclick = () => flipCard(index);
+                grid.appendChild(card);
+                gameCards.push(card);
+            });
+            
+            document.getElementById('moves').textContent = '0';
+            document.getElementById('winSection').innerHTML = '';
+        }
+
+        function flipCard(index) {
+            if (isProcessing || flippedCards.length >= 2) return;
+            
+            const card = gameCards[index];
+            if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+            
+            card.classList.add('flipped');
+            card.textContent = card.dataset.emoji;
+            flippedCards.push(index);
+            
+            if (flippedCards.length === 2) {
+                moves++;
+                document.getElementById('moves').textContent = moves;
+                isProcessing = true;
+                
+                setTimeout(checkMatch, 500);
+            }
+        }
+
+        function checkMatch() {
+            const [idx1, idx2] = flippedCards;
+            const card1 = gameCards[idx1];
+            const card2 = gameCards[idx2];
+            
+            if (card1.dataset.emoji === card2.dataset.emoji) {
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                matchedPairs++;
+                flippedCards = [];
+                isProcessing = false;
+                
+                if (matchedPairs === 6) {
+                    setTimeout(() => {
+                        document.getElementById('winSection').innerHTML = `
+                            <div class="win-message">Молодец! 🎉 Все пары найдены!</div>
+                            <button class="nav-button" onclick="navigateTo('gallery')">Далее →</button>
+                        `;
+                    }, 500);
+                }
+            } else {
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    card1.textContent = '?';
+                    card2.textContent = '?';
+                    flippedCards = [];
+                    isProcessing = false;
+                }, 1000);
+            }
+        }
+
+        // Lightbox
+        function openLightbox(url) {
+            document.getElementById('lightboxImg').src = url;
+            document.getElementById('lightbox').classList.add('active');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+        }
+
+        // Floating Hearts
+        let heartsInterval;
+        let activeHearts = [];
+        const heartEmojis = ['💖', '💕', '💗', '💓', '💝', '💘', '❤️', '🌸', '🌺'];
+
+        function startHearts() {
+            stopHearts();
+            // Создаем сердечки чаще - каждые 300-600ms
+            function scheduleNext() {
+                createHeart();
+                const nextDelay = 300 + Math.random() * 300;
+                heartsInterval = setTimeout(scheduleNext, nextDelay);
+            }
+            scheduleNext();
+        }
+
+        function stopHearts() {
+            if (heartsInterval) {
+                clearTimeout(heartsInterval);
+            }
+            activeHearts.forEach(heart => heart.remove());
+            activeHearts = [];
+        }
+
+        function createHeart() {
+            // Ограничиваем максимальное количество сердечек на экране
+            if (activeHearts.length > 30) {
+                return;
+            }
+            
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            
+            // Случайный розовый эмодзи
+            const randomEmoji = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+            heart.textContent = randomEmoji;
+            
+            const posX = Math.random() * 100;
+            const size = 25 + Math.random() * 35; // Больше размер (25-60px)
+            const duration = 4 + Math.random() * 3; // Медленнее плывут (4-7 секунд)
+            
+            // Добавляем розовый оттенок
+            const pinkShades = [
+                'hue-rotate(330deg) saturate(1.5)',
+                'hue-rotate(340deg) saturate(1.3)',
+                'hue-rotate(350deg) saturate(1.4)',
+                'hue-rotate(320deg) saturate(1.6)'
+            ];
+            const randomFilter = pinkShades[Math.floor(Math.random() * pinkShades.length)];
+            
+            heart.style.left = posX + '%';
+            heart.style.bottom = '-50px';
+            heart.style.fontSize = size + 'px';
+            heart.style.animationDuration = duration + 's';
+            heart.style.filter = `drop-shadow(0 0 10px rgba(255, 105, 180, 0.8)) ${randomFilter}`;
+            
+            document.body.appendChild(heart);
+            activeHearts.push(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+                activeHearts = activeHearts.filter(h => h !== heart);
+            }, duration * 1000);
+        }
+
+        // Start hearts on load
+        startHearts();
+    </script>
+</body>
+</html>
